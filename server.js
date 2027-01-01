@@ -73,3 +73,10 @@ app.delete("/members/:id", async (req, res) => {
   if (!member) return res.status(404).json({ error: "Not found" });
   res.json({ message: "Member deleted" });
 });
+
+app.use((err,req,res,next)=>{
+    let status = err.status || 500;
+    if (["ValidationError", "CastError"].includes(err.name)) status = 400;
+    if (err.code === 11000) status = 409;
+    res.status(status).json({error: err.message });
+});
