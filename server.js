@@ -13,13 +13,13 @@ const booksSchema = new mongoose.Schema({
         default: "available"
     }
 });
+const Book = mongoose.model('Book',booksSchema);
+
 const membersSchema = new mongoose.Schema({
     name:{ type: String, required: true, trim: true },
     email:{ type: String, required: true, unique: true, trim: true, lowercase: true},
     phone:{type: String, required:true,}
 })
-
-const Book = mongoose.model('Book',booksSchema);
 const Member = mongoose.model('Member', membersSchema);
 
 app.post("/books", async(req,res)=>{
@@ -46,4 +46,30 @@ app.delete("/books/:id", async (req, res) => {
   const book = await Book.findByIdAndDelete(req.params.id);
   if (!book) return res.status(404).json({ error: "Not found" });
   res.json({ message: "Book deleted" });
+});
+
+app.post("/members", async(req,res)=>{
+    const member = await Member.create(req.body);
+    res.status(201).json(member);
+});
+app.get("/members",async(req,res)=>{
+    res.json(await Member.find());
+});
+app.get("/members/:id", async(req,res)=>{
+    const member = await Member.findById(req.params.id);
+    if (!member) return res.status(404).json({error:"Not found"});
+    res.json(member);
+})
+app.put("/members/:id", async(req,res)=>{
+    const member = await Member.findByIdAndUpdate(req.params.id,
+        {$set: req.body},
+        {returnDocument: "after",runValidators: true}
+    );
+    if(!member) return res.status(404).json({error:"Not found"});
+    res.json(member);
+});
+app.delete("/members/:id", async (req, res) => {
+  const member = await Member.findByIdAndDelete(req.params.id);
+  if (!member) return res.status(404).json({ error: "Not found" });
+  res.json({ message: "Member deleted" });
 });
