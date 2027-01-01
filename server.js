@@ -21,3 +21,29 @@ const membersSchema = new mongoose.Schema({
 
 const Book = mongoose.model('Book',booksSchema);
 const Member = mongoose.model('Member', membersSchema);
+
+app.post("/books", async(req,res)=>{
+    const book = await Book.create(req.body);
+    res.status(201).json(book);
+});
+app.get("/books",async(req,res)=>{
+    res.json(await Book.find());
+});
+app.get("/books/:id", async(req,res)=>{
+    const book = await Book.findById(req.params.id);
+    if (!book) return res.status(404).json({error:"Not found"});
+    res.json(book);
+})
+app.put("/books/:id", async(req,res)=>{
+    const book = await Book.findByIdAndUpdate(req.params.id,
+        {$set: req.body},
+        {returnDocument: "after",runValidators: true}
+    );
+    if(!book) return res.status(404).json({error:"Not found"});
+    res.json(book);
+});
+app.delete("/books/:id", async (req, res) => {
+  const book = await Book.findByIdAndDelete(req.params.id);
+  if (!book) return res.status(404).json({ error: "Not found" });
+  res.json({ message: "Book deleted" });
+});
