@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/Rezuana24-git/Library-management-api#readme",
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mongoose": "^9.14.2"
   }

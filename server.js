@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 
@@ -80,3 +81,21 @@ app.use((err,req,res,next)=>{
     if (err.code === 11000) status = 409;
     res.status(status).json({error: err.message });
 });
+
+async function start(){
+    try{
+        if (!process.env.MONGODB_URI){
+            throw new Error("MONGODB_URI is missing. Check your .env file.");
+        }
+        await mongoose.connect(process.env.MONGODB_URI);
+        await Book.init();
+        await Member.init();
+        console.log("MongoDB Atlas connected");
+        app.listen(4000, ()=> console.log("Running on http://localhost:4000"));
+    } catch (error){
+        console.error("Startup failed:", error.message);
+        process.exit(1);
+    }
+}
+
+start();
